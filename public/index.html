@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#182321">
+    <title>Fahrzeugbuchung | Feuerwehr Hohenems</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Fahrzeugbuchung Startseite">
+          <span class="brand-mark">FH</span>
+          <span class="brand-copy"><strong>FEUERWEHR</strong><small>HOHENEMS</small></span>
+        </a>
+        <div class="topbar-meta">
+          <span class="system-status"><span class="status-dot"></span> DISPOSITION AKTIV</span>
+          <span class="topbar-date" id="today-label"></span>
+          <button class="manager-access" id="manager-access" type="button">MANAGER-LOGIN <span aria-hidden="true">↗</span></button>
+        </div>
+      </header>
+
+      <main>
+        <div id="booking-view">
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">FUHRPARK / RESERVIERUNG</p>
+            <h1>Fahrzeugbuchung</h1>
+            <p class="heading-copy">Fahrzeuge auswählen, Zeitraum festlegen und Verfügbarkeit prüfen.</p>
+          </div>
+          <div class="heading-index"><span>01</span><i></i><span>DISPOSITION</span></div>
+        </section>
+
+        <section class="stats" aria-label="Fuhrparkübersicht">
+          <div class="stat-item"><span class="stat-label">FAHRZEUGE</span><strong id="vehicle-count">–</strong><span class="stat-note">im Fuhrpark</span></div>
+          <div class="stat-item stat-available"><span class="stat-label">VERFÜGBAR</span><strong id="available-count">–</strong><span class="stat-note">im gewählten Zeitraum</span></div>
+          <div class="stat-item"><span class="stat-label">RESERVIERUNGEN</span><strong id="booking-count">–</strong><span class="stat-note">genehmigt</span></div>
+          <div class="stat-aside"><span class="aside-rule"></span><span>VORARLBERG<br>ÖSTERREICH</span></div>
+        </section>
+
+        <div class="workspace">
+          <section class="booking-section" aria-labelledby="booking-heading">
+            <div class="section-heading">
+              <div><p class="eyebrow">NEUE RESERVIERUNG</p><h2 id="booking-heading">Buchung anlegen</h2></div>
+              <span class="step-number">01 / 02</span>
+            </div>
+
+            <form id="booking-form">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Ansprechperson</span>
+                  <input id="requested-by" name="requested_by" autocomplete="name" maxlength="100" placeholder="Vor- und Nachname" required>
+                </label>
+                <label class="field">
+                  <span>Einsatzzweck</span>
+                  <input id="purpose" name="purpose" maxlength="240" placeholder="z. B. Übung, Besorgung" required>
+                </label>
+                <label class="field">
+                  <span>Beginn</span>
+                  <input id="start-at" name="start_at" type="datetime-local" required>
+                </label>
+                <label class="field">
+                  <span>Ende</span>
+                  <input id="end-at" name="end_at" type="datetime-local" required>
+                </label>
+              </div>
+
+              <div class="vehicle-heading">
+                <div><span class="field-title">Fahrzeug wählen</span><span class="field-hint">Verfügbarkeit wird für den Zeitraum geprüft</span></div>
+                <span class="availability-legend"><i></i> VERFÜGBAR</span>
+              </div>
+              <div class="vehicle-list" id="vehicle-list" aria-live="polite">
+                <p class="loading-state">Fahrzeuge werden geladen …</p>
+              </div>
+
+              <div class="form-footer">
+                <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+                <button class="submit-button" type="submit"><span>BUCHUNG BESTÄTIGEN</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+              </div>
+            </form>
+          </section>
+
+          <aside class="schedule-section" aria-labelledby="schedule-heading">
+            <div class="section-heading schedule-title">
+              <div><p class="eyebrow">FUHRPARKÜBERSICHT</p><h2 id="schedule-heading">Genehmigt</h2></div>
+              <span class="live-label"><i></i> LIVE</span>
+            </div>
+            <div class="booking-list" id="booking-list" aria-live="polite">
+              <p class="loading-state">Reservierungen werden geladen …</p>
+            </div>
+            <div class="schedule-foot"><span class="schedule-foot-mark">FH</span><span>RESERVIERUNGEN<br><strong>FUHRPARK HOHENEMS</strong></span></div>
+          </aside>
+        </div>
+        </div>
+
+        <section class="manager-view" id="manager-view" hidden aria-labelledby="manager-heading">
+          <div class="manager-heading">
+            <div>
+              <p class="eyebrow">FUHRPARK / DISPOSITION</p>
+              <h1 id="manager-heading">Freigabecenter</h1>
+              <p class="heading-copy">Anfragen prüfen und über die Fahrzeugreservierung entscheiden.</p>
+            </div>
+            <div class="manager-session"><span id="manager-identity"></span><button class="text-button" id="manager-logout" type="button">ABMELDEN</button></div>
+          </div>
+          <div class="manager-stats">
+            <div><span>OFFENE ANFRAGEN</span><strong id="pending-count">–</strong></div>
+            <div><span>GENEHMIGTE BUCHUNGEN</span><strong id="approved-count">–</strong></div>
+            <button class="back-button" id="back-to-booking" type="button">ZUR BUCHUNGSÜBERSICHT <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="manager-list-heading">
+            <div><p class="eyebrow">ENTSCHEIDUNGEN</p><h2>Anfragen &amp; Buchungen</h2></div>
+            <div class="manager-filters" role="group" aria-label="Buchungsstatus filtern">
+              <button type="button" class="filter-button active" data-filter="requested">Angefragt</button>
+              <button type="button" class="filter-button" data-filter="approved">Genehmigt</button>
+            </div>
+          </div>
+          <div class="manager-booking-list" id="manager-booking-list" aria-live="polite">
+            <p class="loading-state">Anfragen werden geladen …</p>
+          </div>
+        </section>
+      </main>
+
+      <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-heading">
+        <form id="login-form">
+          <div class="login-dialog-heading">
+            <div><p class="eyebrow">GESCHÜTZTER BEREICH</p><h2 id="login-heading">Manager-Anmeldung</h2></div>
+            <button class="dialog-close" id="login-close" type="button" aria-label="Schließen">×</button>
+          </div>
+          <label class="field"><span>Benutzername</span><input name="username" autocomplete="username" required></label>
+          <label class="field"><span>Passwort</span><input name="password" type="password" autocomplete="current-password" required></label>
+          <p class="login-message" id="login-message" role="status" aria-live="polite"></p>
+          <button class="submit-button login-submit" type="submit"><span>ANMELDEN</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+        </form>
+      </dialog>
+
+      <footer class="page-footer"><span>FEUERWEHR HOHENEMS</span><span>FAHRZEUGDISPOSITION <i></i> 2026</span></footer>
+    </div>
+  </body>
+</html>
